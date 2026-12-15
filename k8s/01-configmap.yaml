@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: sentimentflow-config
+  namespace: sentimentflow
+data:
+  MODEL_VARIANT: "indobert_pretrained"
+  HF_MODEL_NAME: "taufiqdp/indonesian-sentiment"
+  MAX_LENGTH: "128"
+  MLFLOW_TRACKING_URI: "http://mlflow-service:5000"
+  INFERENCE_URL: "http://inference-service:8001"
+  DATABASE_URL: "sqlite:////data/sentimentflow.db"

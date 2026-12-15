@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SentimentFlow — Dashboard Analisis Sentimen Ulasan</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div>
+        <h1>SentimentFlow</h1>
+        <p class="subtitle">Analisis Sentimen Ulasan Bahasa Indonesia • Self-Hosted AI di Kubernetes</p>
+      </div>
+      <div class="badge" id="statusBadge">Memeriksa layanan...</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- KPI Summary -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <span class="kpi-label">Total Ulasan</span>
+        <strong class="kpi-value" id="kpiTotal">0</strong>
+      </div>
+      <div class="kpi-card kpi-pos">
+        <span class="kpi-label">Positif</span>
+        <strong class="kpi-value" id="kpiPos">0</strong>
+      </div>
+      <div class="kpi-card kpi-neu">
+        <span class="kpi-label">Netral</span>
+        <strong class="kpi-value" id="kpiNeu">0</strong>
+      </div>
+      <div class="kpi-card kpi-neg">
+        <span class="kpi-label">Negatif</span>
+        <strong class="kpi-value" id="kpiNeg">0</strong>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Rata-rata Latency</span>
+        <strong class="kpi-value" id="kpiLatency">0 ms</strong>
+      </div>
+    </section>
+
+    <!-- Input Forms -->
+    <section class="grid-2">
+      <div class="card">
+        <h2>Analisis Satu Ulasan</h2>
+        <form id="singleForm">
+          <label for="reviewText">Teks Ulasan Pelanggan</label>
+          <textarea id="reviewText" rows="4" placeholder="Contoh: Pengiriman sangat cepat, kualitas barang sesuai deskripsi dan penjual ramah!" required></textarea>
+
+          <label for="reviewCategory">Kategori</label>
+          <select id="reviewCategory">
+            <option value="Auto">Otomatis (Deteksi Kata Kunci)</option>
+            <option value="Kualitas Produk">Kualitas Produk</option>
+            <option value="Pengiriman">Pengiriman</option>
+            <option value="Pelayanan">Pelayanan</option>
+            <option value="Harga">Harga</option>
+            <option value="Umum">Umum</option>
+          </select>
+
+          <button type="submit" id="btnAnalyze">Analisis Sentimen</button>
+        </form>
+        <div id="singleResult" class="result-box hidden"></div>
+      </div>
+
+      <div class="card">
+        <h2>Unggah File CSV (Batch)</h2>
+        <p class="muted">Format CSV wajib memiliki kolom <code>text</code> (atau <code>ulasan</code>) dan opsional <code>category</code>.</p>
+        <form id="csvForm">
+          <label for="csvFile">Pilih File CSV</label>
+          <input type="file" id="csvFile" accept=".csv" required />
+          <button type="submit" id="btnUploadCsv">Unggah &amp; Analisis CSV</button>
+        </form>
+        <div id="csvResult" class="result-box hidden"></div>
+      </div>
+    </section>
+
+    <!-- Charts -->
+    <section class="grid-2">
+      <div class="card">
+        <h2>Distribusi Sentimen</h2>
+        <div class="chart-wrap">
+          <canvas id="sentimentChart"></canvas>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Distribusi Sentimen per Kategori</h2>
+        <div class="chart-wrap">
+          <canvas id="categoryChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- History Table -->
+    <section class="card">
+      <div class="table-header">
+        <h2>Riwayat Analisis Ulasan</h2>
+        <div class="filters">
+          <select id="filterSentiment">
+            <option value="all">Semua Sentimen</option>
+            <option value="positive">Positive</option>
+            <option value="neutral">Neutral</option>
+            <option value="negative">Negative</option>
+          </select>
+          <select id="filterCategory">
+            <option value="all">Semua Kategori</option>
+            <option value="Kualitas Produk">Kualitas Produk</option>
+            <option value="Pengiriman">Pengiriman</option>
+            <option value="Pelayanan">Pelayanan</option>
+            <option value="Harga">Harga</option>
+            <option value="Umum">Umum</option>
+          </select>
+          <button type="button" class="btn-secondary" id="btnRefresh">Muat Ulang</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Ulasan</th>
+              <th>Sentimen</th>
+              <th>Skor</th>
+              <th>Kategori</th>
+              <th>Model</th>
+              <th>Latency</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody">
+            <tr><td colspan="7" class="empty">Belum ada data analisis.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      SentimentFlow — Prodi S1 Kecerdasan Artifisial, FMIPA Universitas Negeri Surabaya (UNESA)
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

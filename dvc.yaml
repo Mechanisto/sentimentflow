@@ -1,0 +1,29 @@
+stages:
+  preprocess:
+    cmd: python3 ml/preprocess.py --raw-dir data/raw --processed-dir data/processed
+    deps:
+      - ml/preprocess.py
+    outs:
+      - data/processed
+
+  evaluate_indobert:
+    cmd: python3 ml/evaluate_indobert.py --data-dir data/processed --params params.yaml --output-dir models/indobert_pretrained
+    deps:
+      - data/processed
+      - ml/evaluate_indobert.py
+    params:
+      - indobert_pretrained
+    outs:
+      - models/indobert_pretrained/metadata.json
+      - models/indobert_pretrained/confusion_matrix.png
+      - models/indobert_pretrained/classification_report.txt
+    metrics:
+      - models/indobert_pretrained/metrics.json:
+          cache: false
+
+  benchmark_pretrained:
+    cmd: python3 ml/benchmark_models.py --model-name taufiqdp/indonesian-sentiment --out-csv models/benchmark_pretrained.csv
+    deps:
+      - ml/benchmark_models.py
+    outs:
+      - models/benchmark_pretrained.csv

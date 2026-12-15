@@ -1,0 +1,92 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: inference-service
+  namespace: sentimentflow
+  labels:
+    app: inference-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: inference-service
+  template:
+    metadata:
+      labels:
+        app: inference-service
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8001"
+        prometheus.io/path: "/metrics"
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        fsGroup: 10001
+      initContainers:
+        - name: model-downloader
+          image: ghcr.io/your-github-username/sentimentflow-inference:latest
+          imagePullPolicy: IfNotPresent
+          command: ["python3", "download_model.py"]
+          envFrom:
+            - configMapRef:
+                name: sentimentflow-config
+          volumeMounts:
+            - name: model-cache
+              mountPath: /models
+      containers:
+        - name: inference
+          image: ghcr.io/your-github-username/sentimentflow-inference:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8001
+          envFrom:
+            - configMapRef:
+                name: sentimentflow-config
+            - secretRef:
+                name: sentimentflow-secret
+          volumeMounts:
+            - name: model-cache
+              mountPath: /models
+          # Readiness menunggu model benar-benar selesai dimuat
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 8001
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            failureThreshold: 12
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8001
+            initialDelaySeconds: 30
+            periodSeconds: 20
+          # Titik awal Skenario 2 (sesuaikan setelah profiling idle, 1 req, dan beban puncak)
+          resources:
+            requests:
+              cpu: "1000m"
+              memory: "1536Mi"
+            limits:
+              cpu: "2000m"
+              memory: "2Gi"
+      volumes:
+        - name: model-cache
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: inference-service
+  namespace: sentimentflow
+  labels:
+    app: inference-service
+spec:
+  type: ClusterIP
+  selector:
+    app: inference-service
+  ports:
+    - name: http
+      port: 8001
+      targetPort: 8001

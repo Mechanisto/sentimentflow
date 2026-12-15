@@ -1,0 +1,6 @@
+indobert_pretrained:
+  hf_model_name: "taufiqdp/indonesian-sentiment"
+  max_length: 128
+  batch_size: 32
+  # Set ke null untuk mengevaluasi seluruh split test SmSA; isi angka (mis. 200) untuk smoke-test cepat di CPU
+  max_eval_samples: null

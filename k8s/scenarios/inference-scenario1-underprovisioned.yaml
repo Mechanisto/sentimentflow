@@ -1,0 +1,16 @@
+# Skenario 1: Under-provisioned (CPU limit 0.5 core, memory limit 1 GiB)
+# Diperkirakan memicu CFS CPU throttling dan/atau OOMKilled pada beban konkurensi tinggi.
+# Cara pakai:
+#   kubectl patch deployment inference-service -n sentimentflow --patch-file k8s/scenarios/inference-scenario1-underprovisioned.yaml
+spec:
+  template:
+    spec:
+      containers:
+        - name: inference
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+            limits:
+              cpu: "500m"
+              memory: "1Gi"

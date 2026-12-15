@@ -1,0 +1,97 @@
+{
+  "title": "SentimentFlow — Performa Sistem, Prediksi & Resource OS",
+  "uid": "sentimentflow-os-dashboard",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Inference Latency (p50 / p95 / p99)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.50, sum(rate(inference_latency_seconds_bucket[1m])) by (le, model_variant))",
+          "legendFormat": "p50 {{model_variant}}"
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(inference_latency_seconds_bucket[1m])) by (le, model_variant))",
+          "legendFormat": "p95 {{model_variant}}"
+        },
+        {
+          "expr": "histogram_quantile(0.99, sum(rate(inference_latency_seconds_bucket[1m])) by (le, model_variant))",
+          "legendFormat": "p99 {{model_variant}}"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Throughput Request (req/s) & Error Rate",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "targets": [
+        {
+          "expr": "sum(rate(inference_requests_total[1m])) by (status)",
+          "legendFormat": "HTTP {{status}}"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "barchart",
+      "title": "Distribusi Prediksi Sentimen per Kelas",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "targets": [
+        {
+          "expr": "sum(inference_predictions_total) by (sentiment)",
+          "legendFormat": "{{sentiment}}"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "CPU Utilization & CFS Throttling (cAdvisor)",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "targets": [
+        {
+          "expr": "sum(rate(container_cpu_usage_seconds_total{namespace=\"sentimentflow\", container=\"inference\"}[1m])) by (pod)",
+          "legendFormat": "CPU cores {{pod}}"
+        },
+        {
+          "expr": "sum(rate(container_cpu_cfs_throttled_periods_total{namespace=\"sentimentflow\", container=\"inference\"}[1m])) / sum(rate(container_cpu_cfs_periods_total{namespace=\"sentimentflow\", container=\"inference\"}[1m]))",
+          "legendFormat": "CFS Throttled Ratio"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Memory Working Set (Bytes) — Inference Pod",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 16 },
+      "targets": [
+        {
+          "expr": "container_memory_working_set_bytes{namespace=\"sentimentflow\", container=\"inference\"}",
+          "legendFormat": "Working Set {{pod}}"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Pod Restarts (OOMKilled) & Jumlah Replika HPA",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 16 },
+      "targets": [
+        {
+          "expr": "kube_pod_container_status_restarts_total{namespace=\"sentimentflow\", container=\"inference\"}",
+          "legendFormat": "Restarts {{pod}}"
+        },
+        {
+          "expr": "kube_horizontalpodautoscaler_status_current_replicas{namespace=\"sentimentflow\", horizontalpodautoscaler=\"inference-hpa\"}",
+          "legendFormat": "HPA Replicas"
+        }
+      ]
+    }
+  ]
+}

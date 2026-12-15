@@ -1,0 +1,17 @@
+# Dependensi AI Training, Evaluasi, & MLOps (MLflow + DVC)
+numpy==1.26.4
+pandas==2.2.2
+scikit-learn==1.5.1
+joblib==1.4.2
+matplotlib==3.9.2
+seaborn==0.13.2
+mlflow==2.16.0
+dvc==3.55.2
+pyyaml==6.0.2
+psutil==6.0.0
+requests==2.32.3
+# Untuk IndoBERT feature extraction (CPU-only disarankan saat install):
+# pip install torch --index-url https://download.pytorch.org/whl/cpu
+torch>=2.2.0
+transformers==4.44.2
+datasets==2.21.0

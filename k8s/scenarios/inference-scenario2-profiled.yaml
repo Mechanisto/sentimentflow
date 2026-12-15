@@ -1,0 +1,16 @@
+# Skenario 2: Konfigurasi Hasil Profiling (requests = P50 tipikal, limits = P95/P99 + headroom)
+# Nilai titik awal: CPU 1/2 core, memori 1.5/2 GiB. Sesuaikan setelah profiling idle, 1 req, & peak.
+# Cara pakai:
+#   kubectl patch deployment inference-service -n sentimentflow --patch-file k8s/scenarios/inference-scenario2-profiled.yaml
+spec:
+  template:
+    spec:
+      containers:
+        - name: inference
+          resources:
+            requests:
+              cpu: "1000m"
+              memory: "1536Mi"
+            limits:
+              cpu: "2000m"
+              memory: "2Gi"

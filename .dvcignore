@@ -1,0 +1,7 @@
+# File yang diabaikan DVC
+.git/
+__pycache__/
+.venv/
+frontend/
+k8s/
+loadtest/results/
