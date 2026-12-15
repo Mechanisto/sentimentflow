@@ -1,0 +1,66 @@
+schema: '2.0'
+stages:
+  preprocess:
+    cmd: python3 ml/preprocess.py --raw-dir data/raw --processed-dir 
+      data/processed
+    deps:
+    - path: ml/preprocess.py
+      hash: md5
+      md5: 64807b774c4f0eb33b93b92263b539bf
+      size: 3988
+    outs:
+    - path: data/processed
+      hash: md5
+      md5: 1753458dd2cf691192550e101c2a562a.dir
+      size: 4972480
+      nfiles: 3
+  evaluate_indobert:
+    cmd: python3 ml/evaluate_indobert.py --data-dir data/processed --params 
+      params.yaml --output-dir models/indobert_pretrained
+    deps:
+    - path: data/processed
+      hash: md5
+      md5: 1753458dd2cf691192550e101c2a562a.dir
+      size: 4972480
+      nfiles: 3
+    - path: ml/evaluate_indobert.py
+      hash: md5
+      md5: 73774171558d88b9ff023f8175b3b112
+      size: 7994
+    params:
+      params.yaml:
+        indobert_pretrained:
+          hf_model_name: taufiqdp/indonesian-sentiment
+          max_length: 128
+          batch_size: 32
+          max_eval_samples:
+    outs:
+    - path: models/indobert_pretrained/classification_report.txt
+      hash: md5
+      md5: 7c9990f1cc84c69d7ad31c9af254f3e7
+      size: 389
+    - path: models/indobert_pretrained/confusion_matrix.png
+      hash: md5
+      md5: 3d33c4a20e233c159515369f502736aa
+      size: 39079
+    - path: models/indobert_pretrained/metadata.json
+      hash: md5
+      md5: 4e09ccfdabafcd1e042173b48a125761
+      size: 237
+    - path: models/indobert_pretrained/metrics.json
+      hash: md5
+      md5: 79eb264af39c441e5b5c7bf068fdb1c5
+      size: 388
+  benchmark_pretrained:
+    cmd: python3 ml/benchmark_models.py --model-name 
+      taufiqdp/indonesian-sentiment --out-csv models/benchmark_pretrained.csv
+    deps:
+    - path: ml/benchmark_models.py
+      hash: md5
+      md5: 5ba6c260a27010ea90cf6b9ed1c3a3cf
+      size: 4038
+    outs:
+    - path: models/benchmark_pretrained.csv
+      hash: md5
+      md5: ed1fe9d21c730b9c9dcda73c1d9c74b6
+      size: 265
